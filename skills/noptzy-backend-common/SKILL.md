@@ -152,7 +152,7 @@ Every list follows this, so the frontend's list component works against any of t
 | Param | Values | Default |
 |---|---|---|
 | `page` | ≥ 1 | 1 |
-| `pageSize` | `10`, `50`, `100` only | 10 |
+| `pageSize` | `10`, `20`, `50`, `100`, `500`, `1000` only; 500 and 1000 only with `view=compact` | 10 |
 | `sort` | per-endpoint allowlist, index-backed columns only | `createdAt` |
 | `order` | `asc`, `desc` | `desc` |
 | `range` | `1d`, `7d`, `30d`, `365d`, `all`, `custom` (+ `from`, `to`) | `all`; **`7d` for audit and other time-series lists** |
@@ -306,7 +306,7 @@ Go through every file you touched:
 [ ] the matching test file covers the worst cases, not only the happy path
 [ ] authorization is declared on the route and has an authorization-matrix row
 [ ] no internal detail in any response; errors are problem+json with a stable code
-[ ] the list contract is followed: explicit columns, allowlisted sort, 10/50/100, no per-request COUNT(*)
+[ ] the list contract is followed: explicit columns, allowlisted sort, 10/20/50/100/500/1000 (500 and 1000 compact only), no per-request COUNT(*)
 [ ] OpenAPI document and permission catalog regenerated and committed
 [ ] secrets, PII and tokens absent from logs and from spans
 [ ] no temporary files anywhere, and every new file sits in a folder the layout defines

@@ -7,6 +7,7 @@ noptzy-start                 pintu masuk: tanya keputusan, tulis .claude/, muat 
 ├── noptzy-web-ui-picker     pilih library UI (daftar terbuka, bisa diganti kapan saja)
 ├── noptzy-web-prototype     prototipe HTML dulu, direview, lalu dikunci
 ├── noptzy-web-core          standar frontend: TanStack SPA, UI/logic dipisah, @web, RBAC, UX
+│   └── landing.md               landing: Aceternity (shadcn CLI), motion, Lenis, Lottie
 ├── noptzy-backend-common    kontrak backend untuk semua bahasa
 │   ├── noptzy-backend-go        Go: chi + Huma + pgx/sqlc + River
 │   ├── noptzy-backend-ts        TypeScript: Hono + oRPC OpenAPI + Drizzle + better-auth
@@ -34,6 +35,7 @@ Pin ke commit, jangan "latest". Isi skill adalah instruksi untuk AI, jadi peruba
 | Prototipe | HTML statis dulu di `design/prototype/`, dikunci sebelum `apps/web` ditulis. Bebas dari aturan 200 LOC |
 | RUM | Di `noptzy-observability-lite`, bukan di skill web |
 | Library UI | Daftar terbuka. Dibungkus di `components/ui/` supaya bisa ditukar tanpa menyentuh kode fitur |
+| Landing | Default: shadcn CLI + registry Aceternity UI, `motion`, Lenis untuk smooth scroll, dan Lottie lewat `react-useanimations`. Setup dan jebakannya di `noptzy-web-core/landing.md` |
 | Pengecek aturan | Tidak ada script pengecek. Aturan diikuti AI, dan ada subagent peninjau read-only |
 
 ## Celah keamanan yang diperbaiki dari skill sebelumnya

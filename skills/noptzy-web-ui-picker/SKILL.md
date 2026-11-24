@@ -26,8 +26,8 @@ So:
 
 | Jenis web | Common starting points | Notes |
 |---|---|---|
-| Landing + dashboard | HeroUI v3; Untitled UI React | HeroUI is a package, so updates come from npm. Untitled UI covers marketing sections and app components in one visual language |
-| Landing saja | Untitled UI React; shadcn/ui + a block registry | Add at most one accent library for motion: Aceternity UI or Magic UI |
+| Landing + dashboard | Landing: **shadcn CLI + Aceternity UI registry** (default). Dashboard: HeroUI v3; Untitled UI React | The landing stack is set in `noptzy-web-core/landing.md`; both halves share one set of design tokens. HeroUI is a package, so updates come from npm |
+| Landing saja | **shadcn CLI + Aceternity UI registry** (default) | Comes with `motion`, Lenis and `react-useanimations`, set up per `noptzy-web-core/landing.md`. Alternatives when asked: Untitled UI React, Magic UI |
 | Dashboard saja | plenty of options — see below | BoardUI is one of them, not the default |
 
 **Dashboard candidates worth putting in front of the user**, since this is where the choice matters most and BoardUI's paid Pro tier is not always wanted:
@@ -75,7 +75,7 @@ Record every URL in `## Sumber` of `.claude/keputusan-proyek.md`. If something c
 - Confirm **Vite + TanStack Router** (the default in `noptzy-web-core`) or Next.js. Aceternity and Page UI are written Next-first; most components still run in plain React, but check each one rather than assuming.
 - **One foundation, at most one accent.** Three libraries means three radii, three shadow scales and three type scales fighting each other, plus all of their bundles.
 - Two libraries on the same base (React Aria + Tailwind v4) still need their tokens reconciled **before** the first component is copied.
-- Motion libraries are a real cost: most Aceternity and Magic UI components pull one in. Check it against the bundle budget in `noptzy-web-core` before adding one for a single effect.
+- Motion libraries are a real cost: most Aceternity and Magic UI components pull one in. On a landing, `motion` is already part of the default stack; anywhere else, check it against the bundle budget in `noptzy-web-core` before adding one for a single effect.
 
 ## 4. Wrapping — the mechanism that keeps the choice reversible
 
