@@ -93,7 +93,8 @@ The one source of truth for later sessions. Comment-free, kebab-case filename, w
 
 - Jenis web: landing + dashboard
 - Pendekatan UI: komponen saja
-- Library UI: HeroUI v3
+- Library UI: HeroUI v3 (dashboard); Aceternity UI lewat shadcn CLI (landing)
+- Motion landing: motion + Lenis + react-useanimations
 - Backend: Go
 - Environment: staging + production
 - Tenancy: multi-tenant
@@ -259,6 +260,7 @@ Load only what the decisions call for. Loading all eleven wastes the session.
 | Decision | Skills to load |
 |---|---|
 | Any web | `noptzy-web-ui-picker` → `noptzy-web-prototype` → `noptzy-web-core`, in that order |
+| Web with a landing | also `noptzy-web-core/landing.md` before the first landing route |
 | Backend Go | `noptzy-backend-common` then `noptzy-backend-go` |
 | Backend TypeScript | `noptzy-backend-common` then `noptzy-backend-ts` |
 | Backend Rust | `noptzy-backend-common` then `noptzy-backend-rust` |
