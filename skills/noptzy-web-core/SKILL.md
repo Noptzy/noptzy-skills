@@ -391,7 +391,7 @@ Files: `upload-file-to-storage.ts`, `use-file-upload.ts`, `validate-file-before-
 
 **No empty corner in a card header.** A card header has the title and one-line description on the left and something useful on the right: the list's filters and sort, the card's main action ("Simpan perubahan", "Atur jadwal", "Buka folder data"), or the period the numbers cover ("25 Okt – 24 Nov 2026 · Dibanding 24 Sep – 24 Okt"). If nothing belongs there, merge the card into its neighbour instead of leaving a gap. Actions that save the whole card go in that header, not in a separate strip below it.
 
-**Sidebar layout.** Top to bottom: the logo row (same height as the top bar), the primary action as a full-width button with its keyboard shortcut ("Tambah konten  N"), the page links with a count on the right where one exists ("Konten 42"), a data-sources or secondary section under a sentence-case muted heading ("Sumber data", never UPPERCASE TRACKED), and the account row pinned to the bottom above a hairline. The active page is a solid ink row (dark in light mode) with its icon in the accent colour, not a white card with a border and not an accent tile around the icon. The collapse toggle lives at the left of the top bar, before the breadcrumb, not as a row at the bottom of the sidebar; on mobile the same button opens the drawer. A source with a problem shows an icon plus words in the warning ink ("⚠ Login ulang"), never a coloured dot on its logo.
+**Sidebar layout.** Top to bottom: the logo row (same height as the top bar), the primary action as a full-width button with its keyboard shortcut ("Tambah konten  N"), the page links with a count on the right where one exists ("Konten 42"), a data-sources or secondary section under a sentence-case muted heading ("Sumber data", never UPPERCASE TRACKED), and the account row pinned to the bottom above a hairline. The active page is a solid ink row (dark in light mode) with its icon in the accent colour, not a white card with a border and not an accent tile around the icon. The collapse toggle lives either at the left of the top bar, before the breadcrumb, or on the right edge of the sidebar header (the `sidebar-polish` placement); it is never a row at the bottom of the sidebar. On mobile the same button opens the drawer. A source with a problem shows an icon plus words in the warning ink ("⚠ Login ulang"), never a coloured dot on its logo.
 
 **App shell — the sidebar is mandatory.** Every dashboard has a **sidebar**, on every authenticated page, never a top-nav-only layout and never a landing-style hero. The sidebar can be **collapsed to an icon rail and expanded again** by a visible toggle (and `Ctrl+B`); collapsed icons show their label as a tooltip; the state is remembered per user. On mobile it becomes a drawer opened from a menu button. It holds the page navigation, the command-palette entry, and the account menu at the bottom. Same order and same icons on every page.
 
@@ -423,7 +423,7 @@ The tints come from the metric and status tokens in both themes, never a new har
 
 **Full width.** Dashboard content uses the width it is given. No `max-width` that leaves empty bands on the left and right of a wide screen; cap width only for running text (≈ 70 characters). Tables, charts and card grids grow with the window.
 
-**Collapsed sidebar.** When the sidebar is collapsed to its rail, every item is an icon centred in the rail, every control fits inside the rail (the primary action becomes an icon button the size of the other items, the account becomes its avatar), and every item has a tooltip with its label. Nothing pokes out past the rail's edge.
+**Collapsed sidebar.** When the sidebar is collapsed to its rail, every item is an icon centred in the rail, every control fits inside the rail (the primary action becomes an icon button the size of the other items, the account becomes its avatar), and every item has a tooltip with its label. Nothing pokes out past the rail's edge. A count is hidden while the rail is collapsed: never a dot, never a pill. When the project uses `sidebar-polish`, padding and row height come from its knobs (`--sb-pad`, `--sb-row`, `--sb-icon`, `--sb-gap`, `--sb-radius`), set once on the app shell, never from raw pixel offsets.
 
 **On/off choices are switches.** A setting that is on or off, or a list of things to show or hide (columns to display, notifications to receive, platforms to track), uses the library's **Switch**, one per row with its label on the left. Checkboxes are only for selecting rows in a table and for agreeing to terms.
 
@@ -547,6 +547,23 @@ So: **5 to 8 flows, no more.**
 
 Rules: run against a built app and a real API started by the compose file in CI, never against mocks (mocking here removes the only thing this layer proves). Seed data through the API or the seed command, never by clicking. Select by role and accessible name, never by CSS class. No arbitrary sleeps — wait for the state. Each test creates and cleans up its own data so they can run in parallel. On failure keep the trace, the screenshot and the video.
 
+**Where it lives:** `apps/web/e2e/`, outside `src/`.
+
+```
+apps/web/e2e/
+  playwright.config.ts
+  flows/      register.e2e.ts  login.e2e.ts  reset-password.e2e.ts  ...
+  support/    seed.ts  sign-in.ts
+```
+
+- **Black box.** It reaches the app through `BASE_URL` and the API through `API_URL`, both from the environment. It imports nothing from `src/` except the generated `schema.d.ts`, for typed seeding.
+- **Files are `*.e2e.ts`**, and the config sets `testMatch: "**/*.e2e.ts"`. Vitest gets `exclude: ["e2e/**"]` and the app `tsconfig` excludes `e2e/`, so neither tool picks up the other's files.
+- **The stack is started by CI, not by this folder.** API, database and cache come from the compose file; `webServer` only serves the built web.
+- **`@playwright/test` is a dev dependency of `apps/web`.** The browsers are installed only in the CI e2e job. The suite is its own moon task, `e2e`, in `apps/web/moon.yml`, so `moon run :test` stays fast.
+- **`test-results/` and `playwright-report/` are git-ignored.** Traces and videos are CI artefacts.
+
+**Accessibility scan inside the flows.** `@axe-core/playwright` is a dev dependency of `apps/web`. A flow that ends on a page the user lands on (login, a list, a detail page) runs `new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()` and asserts that `violations` is empty. The theme-toggle flow runs it in both themes, so contrast is checked in light and dark (§18). A false positive is silenced for that one case with `.exclude(selector)` or `.disableRules(rule)`, with the reason in the pull request; never a blanket disable. Axe finds only part of the accessibility problems, so it adds to the keyboard checks and to `fixing-accessibility`, and replaces neither.
+
 ## 23. Component workshop (Ladle) — optional, and all or nothing
 
 **Ladle** is the choice here when the project wants one: it is React-only, which this stack is, Vite-native and near-zero-config, with TypeScript, accessibility and theme support built in, and it uses **CSF — the same story format as Storybook**, so the decision is reversible and the story files are portable either way.
@@ -560,6 +577,10 @@ The rule is all or nothing:
 - Stories are UI files and follow §2 and §13: `.tsx`, kebab-case, no logic, sample data only.
 - Feature components get no stories by default — they are covered by §22 and by the locked prototype.
 - Stories can be imported into Vitest, so one state is defined once and used by both the workshop and the component test. Prefer that over describing the same state twice.
+- **Off by default.** The starting layout installs no workshop. A project that wants one gets Ladle. A Storybook that arrives with a template or generator counts as installed: write the stories, or delete `.storybook/`, the `storybook` and `@storybook/*` dependencies and their scripts.
+- **It lives in `apps/web`.** Config in `.ladle/`, stories as `<primitive>.stories.tsx` next to the primitive in `components/ui/` (Ladle's default glob is `src/**/*.stories.{js,jsx,ts,tsx,mdx}`), `ladle serve` to develop and `ladle build` for a static build.
+- **Themes come from `.ladle/components.tsx`.** Its `Provider` receives `globalState.theme` and applies the project's dark-mode class (§18), so both themes render with the project tokens.
+- **Primitives need no router or query context**, so a story needs nothing beyond that provider. A component that needs `Link`, a loader or a query client is a feature component and gets no story.
 - It is a development tool; a published build is never public without authentication.
 
 ## 24. Self-check — every box blocks
@@ -626,7 +647,9 @@ The rule is all or nothing:
 [ ] matches the locked prototype, or the change is recorded
 [ ] tests in __tests__/ folders, never beside the source
 [ ] worst cases covered (§22.1): every server error, offline, slow, empty/one/many, hostile text, permissions, session expiry
-[ ] 5-8 Playwright flows against a real app and real API, no mocks, no arbitrary sleeps
-[ ] Ladle either has a story per components/ui primitive in both themes, or is not installed
+[ ] 5-8 Playwright flows in apps/web/e2e/ against a real app and real API, no mocks, no arbitrary sleeps
+[ ] axe scan with zero violations on the pages the flows end on, in both themes
+[ ] Ladle either has a story per components/ui primitive in both themes, or is not installed and no `.storybook/` is left behind
+[ ] accessibility pass with `fixing-accessibility` on every new page: keyboard order, focus trapped and restored in dialogs, labels, contrast in both themes
 [ ] landing routes pass the Done list in landing.md
 ```

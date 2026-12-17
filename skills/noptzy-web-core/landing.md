@@ -134,4 +134,7 @@ export function IconButton({ animation, href, children }: TIconButtonProps): Rea
 [ ] Lottie icons through the wrapper, currentColor, events on the whole control
 [ ] both themes, 360 px and reduced motion checked
 [ ] initial JS within the SKILL.md §16 budget, read from the vite build output; heavy effects lazy-loaded
+[ ] title, description, canonical, Open Graph and favicon exist for every public landing route; how crawlers and link previews receive them (prerender, a separate static landing, or client-only) is recorded in `.claude/keputusan-proyek.md`; audited with `fixing-metadata`
+[ ] accessibility pass with `fixing-accessibility`: landmarks, keyboard order, visible focus, labels, contrast in both themes
+[ ] motion performance pass with `fixing-motion-performance`: only transform and opacity animate, no layout thrash, Lenis and effects idle off-screen
 ```

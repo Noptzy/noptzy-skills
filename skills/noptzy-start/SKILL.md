@@ -126,6 +126,9 @@ Baca `.claude/keputusan-proyek.md` sebelum mengubah apa pun.
 - Nama file dan folder kebab-case
 - Tanpa script sementara di mana pun; repo harus bersih
 - Test di folder sendiri, satu file test per file sumber, wajib worst case
+- Sebelum menulis kode: pakai yang sudah ada di repo, lalu stdlib, lalu dependensi yang sudah terpasang; dependensi baru paling akhir
+- Jangan menambah fitur, abstraksi, atau opsi yang tidak diminta; bug dicari akarnya, bukan gejalanya
+- Dua aturan di atas tidak menghapus aturan noptzy: struktur hexagonal, wrapper `components/ui/`, tanpa kontrol native, dan matriks worst case tetap wajib
 
 ## Web
 - File UI hanya UI, tanpa logic; logic di file `.ts` terpisah
@@ -249,7 +252,7 @@ tasks:
 | lint / check | fails on a known violation, passes once it is fixed |
 | test | **collects and runs a non-zero number of tests** on both halves — a run that collects nothing is a failure, not a pass |
 | build | succeeds for api and web |
-| e2e | the Playwright suite runs against the built app and a real API, and at least the login flow passes |
+| e2e | the Playwright suite in `apps/web/e2e/` runs against the built app and a real API, and at least the login flow passes |
 
 A task nobody has executed is not done. If something cannot be run in the current environment (no network for installs, no Docker), say so plainly and name what is unverified rather than implying it works.
 
@@ -269,6 +272,28 @@ Load only what the decisions call for. Loading all eleven wastes the session.
 
 `noptzy-backend-common` always comes before a language skill: the language skill assumes its contract and only adds what is language-specific.
 
+### Optional skills from outside Noptzy
+
+Never loaded by default. Open one only when its trigger happens, and pin it like §6 before a project depends on it.
+
+| Skill | Open it when |
+|---|---|
+| `security-audit` (Cloudflare) | a backend feature is finished: a diff review of that change. Before launch, when the project has auth or tenancy: a full audit, only on the user's yes after `advise.cjs` shows its cost |
+| `fixing-metadata` | a landing route is built, or any page will be shared or indexed |
+| `fixing-accessibility` | a landing or a dashboard page is built, before its self-check |
+| `fixing-motion-performance` | a landing with `motion`, Lenis or Lottie is built |
+| `shadcn` | the landing installs components through the shadcn CLI |
+| `landing-page-copywriter` | landing copy is written during the prototype |
+| `seo-audit` | the user asks about ranking, indexing or traffic |
+| `vercel-composition-patterns` | a component API grows boolean props and needs restructuring |
+| `web-design-guidelines` | the user asks for a UI review |
+| `create-design-md` | the prototype is locked and the user wants a DESIGN.md |
+| `improve-ui` | an existing project (§7) needs a UI audit |
+| `sidebar-polish`, with `collapsible-sidebar` | a dashboard sidebar is built or fixed; the sidebar rules of `noptzy-web-core` win on any conflict: no dots, no pills |
+| `ponytail` | ad hoc and at level `lite`, never during the scaffold; the code rules of §3.2 and the noptzy skills win over its simplifications |
+
+Not loaded in a Noptzy project: `design-engineer-router` and `brainstorming`. Both trigger on every task and compete with this skill as the entry point.
+
 ## 5. Order of work
 
 1. Decisions and `.claude/` files (this skill).
@@ -278,8 +303,9 @@ Load only what the decisions call for. Loading all eleven wastes the session.
 5. Frontend from the generated contract, following the locked prototype (`noptzy-web-core`).
 6. Environments, deploy, observability.
 7. Load and chaos tests against the chosen tier.
+8. Security review before launch (`security-audit`, §4): the full audit for a project with auth or tenancy, run on the finished code and the deployed configuration notes. Findings are fixed or recorded in `.claude/keputusan-proyek.md` before go-live.
 
-Backend and prototype can run in parallel; the frontend cannot start before both the contract and the locked prototype exist.
+Backend and prototype can run in parallel; the frontend cannot start before both the contract and the locked prototype exist. A diff review of each backend feature can run as soon as the feature is done, long before step 8.
 
 ## 6. Keeping the skills up to date
 

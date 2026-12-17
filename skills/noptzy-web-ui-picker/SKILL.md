@@ -1,6 +1,6 @@
 ---
 name: noptzy-web-ui-picker
-description: Choose and verify the UI library for a landing page, a dashboard, or both (mau pakai library apa, pilih UI library, ganti library, coba library lain, HeroUI, Untitled UI, BoardUI, Aceternity, shadcn, template atau komponen). The candidate list is open, not fixed. Also covers how to wrap a library so it can be swapped later without touching feature code.
+description: Choose and verify the UI library for a landing page, a dashboard, or both (mau pakai library apa, pilih UI library, ganti library, coba library lain, HeroUI, Untitled UI, BoardUI, Arc UI, Aceternity, shadcn, template atau komponen). The candidate list is open, not fixed. Also covers how to wrap a library so it can be swapped later without touching feature code.
 ---
 
 # Noptzy Web UI Picker
@@ -41,6 +41,42 @@ So:
 | Origin UI, ReUI, Shadcn Studio, Shadcnblocks, basecn, Coss UI, 21st.dev | shadcn-compatible registries of components and blocks | mixed free and paid |
 | Mantine | full styled component library, not copy-paste | free, MIT |
 | Intent UI, Justd, Kanpeki | React Aria + Tailwind, copy-paste | free |
+| Arc UI (uiarc.dev) | React 19, copy-paste registry (`@uiarc`) installed through the shadcn CLI; CSS modules on CSS variables, no Tailwind | free MIT, paid Pro |
+
+#### Differences between the candidates
+
+Checked on 2026-12-17 against each library's own site, docs and GitHub. Everything here moves: re-verify with §2 before a final recommendation. Origin UI, ReUI, Shadcn Studio, Shadcnblocks, basecn, Coss UI, 21st.dev, Intent UI, Justd and Kanpeki were not compared in detail; take only their shape from the table above.
+
+**What each one is**
+
+| Library | Shape | Primitives | Styling | Dark switch | RTL |
+|---|---|---|---|---|---|
+| shadcn/ui | copy-paste through the CLI, not a package | Base UI (default since July 2026), Radix, React Aria | Tailwind v4, CSS variables | `.dark` | yes (`init --rtl`, `migrate rtl`) |
+| HeroUI v3 | npm: `@heroui/react` + `@heroui/styles` | React Aria | Tailwind v4 + `@heroui/styles` | `.dark` or `data-theme="dark"` | partial |
+| Untitled UI React | copy-paste through `npx untitledui@latest add` | React Aria | Tailwind v4.3, variables in `theme.css` | `.dark-mode` | not stated |
+| BoardUI | copy-paste through `npx boardui@latest add` | React Aria | Tailwind v4, semantic tokens | `.dark` | yes (`DirectionProvider`) |
+| Arc UI | copy-paste through the shadcn CLI, lands in `components/arc/` | own TSX, some items on Radix | CSS modules on CSS variables, no Tailwind | `data-theme="dark"` | not stated |
+| Mantine | npm: `@mantine/*` | own, not stated | own CSS + PostCSS preset, no Tailwind | `MantineProvider` colour scheme | partial |
+
+**What it costs and what the dashboard gets for free**
+
+| Library | Licence and paid part | Free: charts, date range, sidebar, shell pieces | Paid or not confirmed | Agent tooling |
+|---|---|---|---|---|
+| shadcn/ui | MIT, nothing paid | Recharts charts, range calendar, `Sidebar`, `Toast`, Dialog, Drawer, Command, `dashboard-01` block | no shipped data table (a TanStack Table guide); file upload not stated | MCP, skill |
+| HeroUI v3 | core Apache-2.0; Pro for templates and parts | `Table`, `DateRangePicker`, `Toast`, `Drawer`, `Modal` | all charts, `Sidebar`, `AppLayout`, `Command`, `DropZone`, `DataGrid`, dashboard templates are Pro; Pro price not found | MCP, `llms.txt`, skills, AGENTS.md |
+| Untitled UI React | free base; Pro one-time, Solo $349 (list $499) | base components, CLI, starters | tables and 60 dashboard examples are paid; charts, date range, toast, sidebar tiers not confirmed | MCP claimed, unverified |
+| BoardUI | MIT; Pro $179 for a year, $249 lifetime, $449 for 5 developers | `Data Table`, `Date Range Picker`, `Sidebar`, `Toast`, `Command Palette`, `File Upload`, 2 of 19 chart cards | 17 chart cards, 19 of 20 page templates, agent components are Pro | MCP, skill, rules files |
+| Arc UI | MIT; Pro $75 a year or $125 lifetime (launch price, list $149 and $249) | line, bar, donut, sparkline, gauge, treemap charts, sortable table, `Date range picker`, `Toast`, Command palette, notification centre | `Sidebar`, `Data grid`, KPI drilldown, metrics dashboard screen are Pro | MCP, skill, `llms.txt` |
+| Mantine | MIT, no paid tier seen | `@mantine/charts` (Recharts), `@mantine/dates`, notifications, spotlight, dropzone, `@mantine/form` | core table, app shell, drawer not checked | `llms.txt`, MCP, skills |
+
+**Reading it for Noptzy**
+
+- `noptzy-web-core` already owns the `DataTable` (TanStack Table) and the forms (TanStack Form). A library's own table and form matter little. What you take from it is the primitives, the styling, charts, date range, the shell and overlays.
+- Tailwind v4 is the project's styling. shadcn, HeroUI, Untitled UI and BoardUI share it. Arc UI and Mantine bring a second styling system; next to the Tailwind landing (shadcn + Aceternity) that breaks "one foundation" (§3), so they fit a dashboard-only project, with their source kept inside `components/ui/` (§4).
+- Three different dark switches (`.dark`, `.dark-mode`, `data-theme`). Map the library's switch onto the project's class from `theme-init.js` (`noptzy-web-core` §18) before the first component is copied (§3).
+- Free charts: Arc UI, shadcn, Mantine. HeroUI has none free; BoardUI has two. Free sidebar: shadcn, BoardUI; Pro in HeroUI and Arc UI.
+- Maturity: shadcn about 130k stars; HeroUI and Mantine about 31k and 32k with releases in December 2026; BoardUI and Arc UI about 1.5k each. Arc UI has one maintainer, 31 commits, and its own pages disagree on the free component count (121 to 124). Its Pro registry needs `ARC_PRO_TOKEN`: keep it in the environment, never in `components.json` or the repo.
+- Install through the official path (§2): Arc UI's files land in `components/arc/`; move them into `components/ui/` and apply §4 before any feature uses them.
 
 Verify each one before recommending it; the cost column above is a shape, not a price.
 
